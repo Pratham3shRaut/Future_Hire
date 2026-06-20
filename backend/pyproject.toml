@@ -1,0 +1,49 @@
+[project]
+name = "futurehire-backend"
+version = "0.1.0"
+description = "FutureHire AI — AI Career Operating System backend"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "ASYNC", "RUF"]
+ignore = [
+    "B008",    # FastAPI Depends() in argument defaults is idiomatic
+    "N805",    # pydantic validators use `cls`/non-self first arg
+    "N818",    # AppException is an intentional base name (subclasses end in Error)
+    "RUF012",  # Pydantic deep-copies mutable field defaults; ClassVar not needed
+    "RUF022",  # __all__ is grouped by domain on purpose, not alphabetized
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers --cov=app --cov-report=term-missing"
+markers = [
+    "unit: unit tests",
+    "integration: integration tests requiring db/redis",
+    "api: API/e2e tests",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/alembic/*", "*/migrations/*", "app/main.py"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]

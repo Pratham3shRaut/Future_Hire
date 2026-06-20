@@ -1,0 +1,33 @@
+# ---- secrets / env ----
+.env
+*.env
+!*.env.example
+backend/.env
+
+# ---- Python (backend) ----
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/uploads/
+
+# ---- Node / frontend ----
+node_modules/
+future-hired-ai-87/.output/
+future-hired-ai-87/.nitro/
+future-hired-ai-87/.tanstack/
+future-hired-ai-87/.vinxi/
+future-hired-ai-87/.wrangler/
+future-hired-ai-87/dist/
+future-hired-ai-87/dist-ssr/
+*.local
+
+# ---- logs ----
+*.log
+logs/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db

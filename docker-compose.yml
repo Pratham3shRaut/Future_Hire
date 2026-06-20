@@ -1,0 +1,113 @@
+name: futurehire-fullstack
+
+# Full-stack stack: Postgres + Redis + Qdrant + FastAPI (api/worker/beat) + frontend.
+# Run from the repo root:  docker compose up -d --build
+# Frontend:  http://localhost:3000
+# API docs:  http://localhost:8000/docs
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-futurehire}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-futurehire}
+      POSTGRES_DB: ${POSTGRES_DB:-futurehire}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-futurehire}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+  api:
+    build: ./backend
+    command: ["api"]
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    command: ["worker"]
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      - db
+      - redis
+
+  beat:
+    build: ./backend
+    command: ["beat"]
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/1
+    healthcheck:
+      disable: true
+    depends_on:
+      - redis
+
+  frontend:
+    build:
+      context: ./future-hired-ai-87
+      args:
+        # VITE_* vars are baked in at build time; the browser calls the API
+        # directly, so this must be a host-reachable URL (not the internal
+        # "api" hostname).
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api/v1}
+    environment:
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  redisdata:
+  qdrantdata:

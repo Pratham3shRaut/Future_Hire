@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la)",
+      "Bash(python --version)",
+      "Bash(python3 --version)",
+      "Bash(docker --version)",
+      "Bash(python -m py_compile app/core/*.py app/models/*.py)",
+      "Bash(python -m compileall -q app tests alembic/env.py)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(python -m venv .venv)",
+      "Bash(./.venv/Scripts/python.exe -m pip install -q --disable-pip-version-check \"sqlalchemy[asyncio]==2.0.36\" \"pydantic==2.10.4\" \"pydantic-settings==2.7.0\" \"email-validator==2.2.0\")",
+      "Bash(echo \"INSTALL EXIT: $?\")",
+      "Bash(./.venv/Scripts/python.exe -c ' *)",
+      "Bash(./.venv/Scripts/python.exe -m pip install -q --disable-pip-version-check \"asyncpg==0.30.0\")",
+      "Bash(./.venv/Scripts/python.exe -m pip install -q --disable-pip-version-check \"fastapi==0.115.6\" \"redis==5.2.1\" \"structlog==24.4.0\" \"passlib[bcrypt]==1.7.4\" \"bcrypt==4.2.1\" \"pyjwt==2.10.1\" \"anthropic==0.42.0\" \"openai==1.59.6\" \"httpx==0.28.1\" \"prometheus-fastapi-instrumentator==7.0.2\" \"python-multipart==0.0.20\")",
+      "Bash(./.venv/Scripts/python.exe -m pip install -q --disable-pip-version-check \"pytest==8.3.4\" \"pytest-asyncio==0.25.0\")",
+      "Bash(./.venv/Scripts/python.exe -m pytest tests/unit -p no:cacheprovider -o addopts=\"\" -q)",
+      "Bash(powershell.exe -NoProfile -Command \"Start-Process 'C:\\\\Program Files\\\\Docker\\\\Docker\\\\Docker Desktop.exe'\")",
+      "Bash(powershell.exe -NoProfile -Command \"Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 3 LocalAddress,LocalPort,OwningProcess | Format-Table -AutoSize\")",
+      "Bash(export TEST_DATABASE_URL=\"postgresql+asyncpg://futurehire:futurehire@127.0.0.1:5433/futurehire_test\")",
+      "Bash(export SECRET_KEY=\"test-secret\")",
+      "Bash(./.venv/Scripts/python.exe -m pytest tests/ -p no:cacheprovider -o addopts=\"\" -q)",
+      "Bash(./.venv/Scripts/python.exe -m ruff check --fix app tests)",
+      "Bash(./.venv/Scripts/python.exe -m ruff check app tests)",
+      "Bash(awk '{print $2}')"
+    ]
+  }
+}
