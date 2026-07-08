@@ -215,6 +215,7 @@ export type Opportunity = {
   tags: string[];
   publishedAt: string | null;
   fitScore: number | null;
+  source: string;
 };
 export const useOpportunities = (search: string) =>
   useQuery({

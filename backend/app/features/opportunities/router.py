@@ -39,6 +39,7 @@ class OpportunityOut(CamelModel):
     tags: list[str] = []
     published_at: str | None = None
     fit_score: int | None = None
+    source: str
 
 
 def _tokens(text: str) -> set[str]:
@@ -79,6 +80,7 @@ async def list_opportunities(
             tags=j.tags,
             published_at=j.published_at,
             fit_score=_fit(j, profile_tokens),
+            source=j.source,
         )
         for j in jobs
     ]

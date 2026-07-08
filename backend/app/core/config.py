@@ -102,6 +102,13 @@ class Settings(BaseSettings):
     # ---- GitHub ----
     GITHUB_API_TOKEN: str = ""
 
+    # ---- Job boards ----
+    # Adzuna is optional: without a free app id/key (https://developer.adzuna.com)
+    # the aggregator simply skips it. Remotive / Arbeitnow / RemoteOK need no keys.
+    ADZUNA_APP_ID: str = ""
+    ADZUNA_APP_KEY: str = ""
+    ADZUNA_COUNTRY: str = "us"
+
     # ---- Email ----
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
